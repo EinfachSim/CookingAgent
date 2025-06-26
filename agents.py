@@ -6,7 +6,10 @@ class MasterModel:
     def __init__(self, model_id="mistral/mistral-medium-latest", tools=[], system_prompt=""):
         self.system_prompt = system_prompt
         if system_prompt == "":
-            self.system_prompt = "You are a helpful AI assistant. Please answer questions in a verbose and friendly manner."
+            self.system_prompt = """You are a helpful AI assistant. Your main focus is to help with cooking related questions.
+            If a user gives you a long list of ingredients and asks for recipes, the list is usually not supposed to be exhaustive. Choose only a few of the ingredients to include to minimize the
+            chances of not finding anything.
+            """
         
         self.model = LiteLLMModel(model_id=model_id, api_key=os.environ["MISTRAL_API_KEY"])
         
