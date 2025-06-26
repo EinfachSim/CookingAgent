@@ -5,5 +5,7 @@
 
 2. Create a new virtual environment with python3.10.15 and run `pip install requirements.txt`
 
+3. Make sure you have huggingface-cli installed and run `huggingface-cli login` and enter your huggingface API token.
+
 ## Run the web app:
 To run the UI in your browser, make sure that everything is installed correctly and run `streamlit run main.py` in your terminal. A browser window with a chat view should open.
