@@ -1,0 +1,283 @@
+[
+  {
+    "name": "",
+    "steps": [
+      {
+        "number": 1,
+        "step": "Start with bringing a pot of water to a boil.",
+        "ingredients": [
+          {
+            "id": 14412,
+            "name": "water",
+            "localizedName": "water",
+            "image": "water.png"
+          }
+        ],
+        "equipment": [
+          {
+            "id": 404752,
+            "name": "pot",
+            "localizedName": "pot",
+            "image": "https://spoonacular.com/cdn/equipment_100x100/stock-pot.jpg"
+          }
+        ]
+      },
+      {
+        "number": 2,
+        "step": "Add enough salt to make it taste like the sea. ",
+        "ingredients": [
+          {
+            "id": 2047,
+            "name": "salt",
+            "localizedName": "salt",
+            "image": "salt.jpg"
+          }
+        ],
+        "equipment": []
+      },
+      {
+        "number": 3,
+        "step": "Add the pasta, adjust the heat, and keep it at a rolling boil. Stir a couple of times after a few minutes. This will prevent the pasta from sticking together. ",
+        "ingredients": [
+          {
+            "id": 20420,
+            "name": "pasta",
+            "localizedName": "pasta",
+            "image": "https://spoonacular.com/cdn/ingredients_100x100/fusilli.jpg"
+          }
+        ],
+        "equipment": []
+      },
+      {
+        "number": 4,
+        "step": "While your pasta is cooking, heat 2 Tbsp of your favorite extra-virgin olive oil over medium heat.",
+        "ingredients": [
+          {
+            "id": 1034053,
+            "name": "extra virgin olive oil",
+            "localizedName": "extra virgin olive oil",
+            "image": "olive-oil.jpg"
+          },
+          {
+            "id": 20420,
+            "name": "pasta",
+            "localizedName": "pasta",
+            "image": "https://spoonacular.com/cdn/ingredients_100x100/fusilli.jpg"
+          }
+        ],
+        "equipment": []
+      },
+      {
+        "number": 5,
+        "step": "Add the asparagus, 1/4 tsp kosher salt, and 1/4 tsp freshly cracked black pepper. Stir occasionally. ",
+        "ingredients": [
+          {
+            "id": 0,
+            "name": "cracked black peppercorns",
+            "localizedName": "cracked black peppercorns",
+            "image": "black-pepper.png"
+          },
+          {
+            "id": 1082047,
+            "name": "kosher salt",
+            "localizedName": "kosher salt",
+            "image": "salt.jpg"
+          },
+          {
+            "id": 11011,
+            "name": "asparagus",
+            "localizedName": "asparagus",
+            "image": "asparagus.png"
+          }
+        ],
+        "equipment": []
+      },
+      {
+        "number": 6,
+        "step": "Depending on the thickness of the asparagus spears, the amount of heat you’re using, and how soft you prefer your asparagus, this step takes between 5 to 10 minutes. My asparagus spears were on the thinner side and I like them “al dente,” so they were finished after just 5 minutes. Start tasting after about 5 minutes and you’ll be able to tell when they’re done to your liking.",
+        "ingredients": [
+          {
+            "id": 11011,
+            "name": "asparagus",
+            "localizedName": "asparagus",
+            "image": "asparagus.png"
+          }
+        ],
+        "equipment": [],
+        "length": {
+          "number": 15,
+          "unit": "minutes"
+        }
+      },
+      {
+        "number": 7,
+        "step": "A minute before the asparagus are done, add 1 Tbsp of chopped garlic, 1 tsp dried thyme, 1 tsp dried oregano, 1/2 tsp lemon zest, and 1/4 tsp red pepper flakes. Reduce the heat and give it a good stir before adding the feta cheese and the cooked pasta. ",
+        "ingredients": [
+          {
+            "id": 1032009,
+            "name": "red pepper flakes",
+            "localizedName": "red pepper flakes",
+            "image": "red-pepper-flakes.jpg"
+          },
+          {
+            "id": 0,
+            "name": "dried oregano",
+            "localizedName": "dried oregano",
+            "image": "oregano.jpg"
+          },
+          {
+            "id": 20421,
+            "name": "cooked pasta",
+            "localizedName": "cooked pasta",
+            "image": "fusilli.jpg"
+          },
+          {
+            "id": 2042,
+            "name": "dried thyme",
+            "localizedName": "dried thyme",
+            "image": "thyme.jpg"
+          },
+          {
+            "id": 1019,
+            "name": "feta cheese",
+            "localizedName": "feta cheese",
+            "image": "feta.png"
+          },
+          {
+            "id": 9156,
+            "name": "lemon zest",
+            "localizedName": "lemon zest",
+            "image": "zest-lemon.jpg"
+          },
+          {
+            "id": 11011,
+            "name": "asparagus",
+            "localizedName": "asparagus",
+            "image": "asparagus.png"
+          },
+          {
+            "id": 11215,
+            "name": "garlic",
+            "localizedName": "garlic",
+            "image": "garlic.png"
+          }
+        ],
+        "equipment": []
+      },
+      {
+        "number": 8,
+        "step": "In the meantime, the pasta should be ready. Before draining the pasta, save about 1/4 cup of pasta water. This will be part of the sauce (together with the melted feta cheese).",
+        "ingredients": [
+          {
+            "id": 1019,
+            "name": "feta cheese",
+            "localizedName": "feta cheese",
+            "image": "feta.png"
+          },
+          {
+            "id": 14412,
+            "name": "water",
+            "localizedName": "water",
+            "image": "water.png"
+          },
+          {
+            "id": 20420,
+            "name": "pasta",
+            "localizedName": "pasta",
+            "image": "https://spoonacular.com/cdn/ingredients_100x100/fusilli.jpg"
+          },
+          {
+            "id": 0,
+            "name": "sauce",
+            "localizedName": "sauce",
+            "image": ""
+          }
+        ],
+        "equipment": []
+      },
+      {
+        "number": 9,
+        "step": "Add crumbled/chopped feta cheese into the pan, reduce heat to just warm enough to melt the cheese, and give it a couple of minutes.",
+        "ingredients": [
+          {
+            "id": 1019,
+            "name": "feta cheese",
+            "localizedName": "feta cheese",
+            "image": "feta.png"
+          },
+          {
+            "id": 1041009,
+            "name": "cheese",
+            "localizedName": "cheese",
+            "image": "https://spoonacular.com/cdn/ingredients_100x100/cheddar-cheese.png"
+          }
+        ],
+        "equipment": [
+          {
+            "id": 404645,
+            "name": "frying pan",
+            "localizedName": "frying pan",
+            "image": "https://spoonacular.com/cdn/equipment_100x100/pan.png"
+          }
+        ]
+      },
+      {
+        "number": 10,
+        "step": "Then, add the drained pasta and reserved pasta water.",
+        "ingredients": [
+          {
+            "id": 14412,
+            "name": "water",
+            "localizedName": "water",
+            "image": "water.png"
+          },
+          {
+            "id": 20420,
+            "name": "pasta",
+            "localizedName": "pasta",
+            "image": "https://spoonacular.com/cdn/ingredients_100x100/fusilli.jpg"
+          }
+        ],
+        "equipment": []
+      },
+      {
+        "number": 11,
+        "step": "The melted cheese and pasta water will emulsify and – while occasionally gently stirring – coat the linguine.",
+        "ingredients": [
+          {
+            "id": 14412,
+            "name": "water",
+            "localizedName": "water",
+            "image": "water.png"
+          },
+          {
+            "id": 10720420,
+            "name": "linguine",
+            "localizedName": "linguine",
+            "image": "spaghetti.jpg"
+          },
+          {
+            "id": 1041009,
+            "name": "cheese",
+            "localizedName": "cheese",
+            "image": "https://spoonacular.com/cdn/ingredients_100x100/cheddar-cheese.png"
+          }
+        ],
+        "equipment": []
+      },
+      {
+        "number": 12,
+        "step": "Serve with a sprinkle of chopped parsley on top and enjoy!",
+        "ingredients": [
+          {
+            "id": 11297,
+            "name": "parsley",
+            "localizedName": "parsley",
+            "image": "parsley.jpg"
+          }
+        ],
+        "equipment": []
+      }
+    ]
+  }
+]
