@@ -1,8 +1,10 @@
 ### Very basic chat for prototyping
 
 import streamlit as st
+from agents import MasterModel
 
 st.title("💬 Simple Chatbot")
+model = MasterModel("mistral/mistral-small-2506")
 
 # Initialize chat history
 if "messages" not in st.session_state:
@@ -21,7 +23,10 @@ if prompt := st.chat_input("Type your message..."):
         st.markdown(prompt)
 
     # Bot response (simple echo or dummy logic)
-    response = f"You said: {prompt}"
+
+    with st.status("🤖 Thinking... please wait", expanded=False) as status:
+        response = model.respond(prompt)
+        status.update(label="✅ Done!", state="complete")
     st.session_state.messages.append({"role": "assistant", "content": response})
     with st.chat_message("assistant"):
         st.markdown(response)
