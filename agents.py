@@ -17,8 +17,8 @@ class MasterModel:
             tools=[SpoonacularTool()],
             model=self.model,
             max_steps=10,
-            name="web_search_agent",
-            description="Runs web searches for you.",
+            name="recipe_search_agent",
+            description="Searches recipes based on a natural language query for you.",
 
         )
         ###
