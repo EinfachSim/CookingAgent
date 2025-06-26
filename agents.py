@@ -1,4 +1,5 @@
-from smolagents import LiteLLMModel, CodeAgent, WebSearchTool
+from smolagents import LiteLLMModel, CodeAgent, ToolCallingAgent
+from tools import SpoonacularTool
 
 import os
 class MasterModel:
@@ -11,6 +12,17 @@ class MasterModel:
         
         self.tools = tools
 
-        self.agent = CodeAgent(tools=[WebSearchTool()], model=self.model, stream_outputs=True)
+        ### INITIALIZING MANAGED AGENTS
+        spoonacular_agent = ToolCallingAgent(
+            tools=[SpoonacularTool()],
+            model=self.model,
+            max_steps=10,
+            name="web_search_agent",
+            description="Runs web searches for you.",
+
+        )
+        ###
+
+        self.agent = CodeAgent(tools=[], model=self.model, managed_agents=[spoonacular_agent], stream_outputs=True)
     def respond(self, query):
         return self.agent.run(self.system_prompt + query)
