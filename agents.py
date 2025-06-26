@@ -19,7 +19,6 @@ class MasterModel:
             max_steps=10,
             name="recipe_search_agent",
             description="Searches recipes based on a natural language query for you.",
-
         )
         ###
 
