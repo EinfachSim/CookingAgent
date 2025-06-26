@@ -30,5 +30,3 @@ class SpoonacularTool(Tool):
 
             json_content[i]["steps"] = steps
         return json.dumps(json_content)
-if __name__ == "__main__":
-    SpoonacularTool().forward("pasta")
