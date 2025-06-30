@@ -2,6 +2,8 @@
 
 import streamlit as st
 from agents import MasterModel
+from dotenv import load_dotenv
+load_dotenv()
 
 st.title("💬 Simple Chatbot")
 model = MasterModel("mistral/mistral-small-2506")
