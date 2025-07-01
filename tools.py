@@ -15,25 +15,30 @@ class SpoonacularTool(Tool):
     def forward(self, dish_description: str) -> str:
         spoonacular_api_key = os.environ["SPOONACULAR_API_KEY"]
 
-        excluded_ingredients = AversionProfileTool().get_profile()
-        print("Exluded Ingredients:     ", excluded_ingredients)
+        excluded_ingredients_json = AversionProfileReadTool().forward('get')
+        excluded_ingredients = json.loads(excluded_ingredients_json)
+        print("Excluded Ingredients:     ", excluded_ingredients)
 
-        dietary_choices = DietProfileTool().get_profile()
+        dietary_choices_json = DietProfileReadTool().forward('get')
+        dietary_choices = json.loads(dietary_choices_json)
         print("Dietary Choices:     ", dietary_choices)
+
+        exclude_ingredients_str = ",".join(excluded_ingredients) if excluded_ingredients else ""
+        diet_str = ",".join(dietary_choices) if dietary_choices else ""
 
         url = (f"https://api.spoonacular.com/recipes/complexSearch?apiKey={spoonacular_api_key}"
                f"&query={urllib.parse.quote(dish_description)}"
-               f"&excludeIngredients={urllib.parse.quote(','.join(excluded_ingredients))}"
-               f"&diet={urllib.parse.quote(','.join(dietary_choices))}"
+               f"&excludeIngredients={urllib.parse.quote(','.join(exclude_ingredients_str))}"
+               f"&diet={urllib.parse.quote(','.join(diet_str))}"
                f"&instructionsRequired=true&number=2")
 
         res = req.get(url)
         if res.status_code != 200: raise Exception("Could not get results from Spoonacular!")
-        
+
         json_content = json.loads(res.content)["results"]
         if len(json_content) == 0:
             return "No recipes found"
-        
+
         for i, r in enumerate(json_content):
             _id = r["id"]
 
@@ -45,7 +50,7 @@ class SpoonacularTool(Tool):
         return json.dumps(json_content)
 
 AVERSION_FILE = os.path.expanduser("~/.recipe_bot/aversions.json")
-class AversionProfileTool(Tool):
+class AversionProfileWriteTool(Tool):
     _lock = threading.Lock()
     name = "aversion_profile_tool"
     description = (
@@ -79,20 +84,34 @@ class AversionProfileTool(Tool):
                 json.dump(aversions, f, indent=2)
         return json.dumps(aversions)
 
-    def get_profile(self) -> list:
-        """Reads and returns the list of stored aversions."""
-        with open(AVERSION_FILE, 'r') as f:
-            return json.load(f)
+class AversionProfileReadTool(Tool):
+    _lock = threading.Lock()
+    name = "aversion_profile_read_tool"
+    description = "Reads and manages the persistent user aversion profile."
+    inputs = {
+        "action": {
+            "type": "string",
+            "description": "Action to perform: 'get' to read profile, 'clear' to reset profile"
+        }
+    }
+    output_type = "string"
 
-    def clear_profile(self) -> str:
-        """Clears all stored aversions and returns an empty list as JSON string."""
-        with open(AVERSION_FILE, 'w') as f:
-            json.dump([], f, indent=2)
-        return json.dumps([])
-
+    def forward(self, action: str) -> str:
+        with self._lock:
+            if action == "get":
+                with open(AVERSION_FILE, 'r') as f:
+                    aversions = json.load(f)
+                return json.dumps(aversions)
+            elif action == "clear":
+                with open(AVERSION_FILE, 'w') as f:
+                    json.dump([], f, indent=2)
+                return json.dumps([])
+            else:
+                raise ValueError(f"Unknown action '{action}'")
 
 DIET_FILE = os.path.expanduser("~/.recipe_bot/diet.json")
-class DietProfileTool(Tool):
+
+class DietProfileWriteTool(Tool):
     _lock = threading.Lock()
     name = "diet_profile_tool"
     description = (
@@ -126,16 +145,31 @@ class DietProfileTool(Tool):
                 json.dump(diets, f, indent=2)
         return json.dumps(diets)
 
-    def get_profile(self) -> list:
-        """Reads and returns the list of stored diets."""
-        with open(DIET_FILE, 'r') as f:
-            return json.load(f)
+class DietProfileReadTool(Tool):
+    _lock = threading.Lock()
+    name = "diet_profile_read_tool"
+    description = "Reads and manages the persistent user diet profile."
+    inputs = {
+        "action": {
+            "type": "string",
+            "description": "Action to perform: 'get' to read profile, 'clear' to reset profile"
+        }
+    }
+    output_type = "string"
 
-    def clear_profile(self) -> str:
-        """Clears all stored diets and returns an empty list as JSON string."""
-        with open(DIET_FILE, 'w') as f:
-            json.dump([], f, indent=2)
-        return json.dumps([])
+    def forward(self, action: str) -> str:
+        with self._lock:
+            if action == "get":
+                with open(DIET_FILE, 'r') as f:
+                    diet = json.load(f)
+                return json.dumps(diet)
+            elif action == "clear":
+                with open(DIET_FILE, 'w') as f:
+                    json.dump([], f, indent=2)
+                return json.dumps([])
+            else:
+                raise ValueError(f"Unknown action '{action}'")
+
 
 
 

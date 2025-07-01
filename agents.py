@@ -1,12 +1,13 @@
 from smolagents import LiteLLMModel, CodeAgent, ToolCallingAgent
-from tools import SpoonacularTool, AversionProfileTool, DietProfileTool
+from tools import SpoonacularTool, AversionProfileReadTool, AversionProfileWriteTool, DietProfileReadTool, DietProfileWriteTool
 
 import os
 class MasterModel:
     def __init__(self, model_id="mistral/mistral-medium-latest", tools=[], system_prompt=None):
         self.system_prompt = system_prompt
         if system_prompt is None:
-            self.system_prompt = """You are a helpful AI assistant. Your main focus is to help with cooking related questions. You must always first enter any aversions or diets found before searching for recipes.
+            self.system_prompt = """You are a helpful AI assistant. Your main focus is to help with cooking related questions. 
+            You must always first enter any aversions or diets found before searching for recipes. After entering them, call the diet and aversion profiles to assure yourself of the users constraints.
 
             
             Use the 'recipe_search_agent' for cooking or recipe lookups.
@@ -14,6 +15,7 @@ class MasterModel:
             chances of not finding anything.
             
             Call the 'profile_agent' with the list of excluded ingredients or dietary choices if the user mentions any diet or aversions, allergies or dislikes of a certain ingredient or nutriment. 
+            Call the 'profile agent' for reading the diet and aversion profiles. 
             """
         
         self.model = LiteLLMModel(model_id=model_id, api_key=os.environ["MISTRAL_API_KEY"])
@@ -30,7 +32,7 @@ class MasterModel:
         )
 
         profile_agent = ToolCallingAgent(
-            tools=[AversionProfileTool(), DietProfileTool()],
+            tools=[AversionProfileReadTool(), AversionProfileWriteTool(), DietProfileReadTool(), DietProfileWriteTool()],
             model=self.model,
             max_steps=10,
             name="profile_agent",
