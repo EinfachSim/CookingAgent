@@ -3,6 +3,8 @@ import urllib.parse
 import os
 import requests as req
 import json
+import threading
+
 class SpoonacularTool(Tool):
     name = "recipe_search_tool"
     description = "This is a tool that searches the Spoonacular API for recipes given a short natural language query and some additional information like ingredients to exclude."
@@ -37,6 +39,7 @@ class SpoonacularTool(Tool):
 
 AVERSION_FILE = os.path.expanduser("~/.recipe_bot/aversions.json")
 class AversionProfileTool(Tool):
+    _lock = threading.Lock()
     name = "aversion_profile_tool"
     description = (
         "Manages a persistent profile of user aversions (allergies/dislikes)."
@@ -50,7 +53,6 @@ class AversionProfileTool(Tool):
     def __init__(self):
         super().__init__()
         # Ensure directory exists
-
         os.makedirs(os.path.dirname(AVERSION_FILE), exist_ok=True)
         if not os.path.exists(AVERSION_FILE):
             with open(AVERSION_FILE, 'w') as f:
@@ -61,7 +63,6 @@ class AversionProfileTool(Tool):
         Add a new ingredient aversion if not already present.
         Returns JSON-stringified list of all aversions.
         """
-        # Load existing
         with open(AVERSION_FILE, 'r') as f:
             aversions = json.load(f)
 
@@ -69,12 +70,63 @@ class AversionProfileTool(Tool):
             aversions.append(aversion)
             with open(AVERSION_FILE, 'w') as f:
                 json.dump(aversions, f, indent=2)
-            return json.dumps(aversions)
         return json.dumps(aversions)
 
     def get_profile(self) -> list:
         """Reads and returns the list of stored aversions."""
         with open(AVERSION_FILE, 'r') as f:
             return json.load(f)
+
+    def clear_profile(self) -> str:
+        """Clears all stored aversions and returns an empty list as JSON string."""
+        with open(AVERSION_FILE, 'w') as f:
+            json.dump([], f, indent=2)
+        return json.dumps([])
+
+class DietProfileTool(Tool):
+    _lock = threading.Lock()
+    name = "diet_profile_tool"
+    description = (
+        "Manages a persistent profile of user diets. If any of the following diets is mentioned within the users"
+    )
+    inputs = {
+        "diet": {"type": "string", "description": "Dietary choice of the user from the following list: "
+                                                  "'vegan', 'vegetarian', 'gluten free'."}
+    }
+    output_type = "string"
+
+    def __init__(self):
+        super().__init__()
+        # Ensure directory exists
+        os.makedirs(os.path.dirname(AVERSION_FILE), exist_ok=True)
+        if not os.path.exists(AVERSION_FILE):
+            with open(AVERSION_FILE, 'w') as f:
+                json.dump([], f)
+
+    def forward(self, aversion: str) -> str:
+        """
+        Add a new ingredient aversion if not already present.
+        Returns JSON-stringified list of all aversions.
+        """
+        with open(AVERSION_FILE, 'r') as f:
+            aversions = json.load(f)
+
+        if aversion.lower() not in [a.lower() for a in aversions]:
+            aversions.append(aversion)
+            with open(AVERSION_FILE, 'w') as f:
+                json.dump(aversions, f, indent=2)
+        return json.dumps(aversions)
+
+    def get_profile(self) -> list:
+        """Reads and returns the list of stored aversions."""
+        with open(AVERSION_FILE, 'r') as f:
+            return json.load(f)
+
+    def clear_profile(self) -> str:
+        """Clears all stored aversions and returns an empty list as JSON string."""
+        with open(AVERSION_FILE, 'w') as f:
+            json.dump([], f, indent=2)
+        return json.dumps([])
+
 
 
