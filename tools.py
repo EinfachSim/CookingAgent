@@ -18,7 +18,7 @@ class SpoonacularTool(Tool):
         excluded_ingredients = AversionProfileTool().get_profile()
         print("Exluded Ingredients:     ", excluded_ingredients)
 
-        url = f"https://api.spoonacular.com/recipes/complexSearch?apiKey={spoonacular_api_key}&query={urllib.parse.quote(dish_description)}&excludeIngredients={urllib.parse.quote(",".join(excluded_ingredients))}&instructionsRequired=true&number=2"
+        url = f"https://api.spoonacular.com/recipes/complexSearch?apiKey={spoonacular_api_key}&query={urllib.parse.quote(dish_description)}&excludeIngredients={urllib.parse.quote(','.join(excluded_ingredients))}&instructionsRequired=true&number=2"
 
         res = req.get(url)
         if res.status_code != 200: raise Exception("Could not get results from Spoonacular!")
