@@ -171,50 +171,7 @@ class DietProfileReadTool(Tool):
                 raise ValueError(f"Unknown action '{action}'")
 
 
-class ThermomixConversionTool(Tool):
-    name = "thermomix_conversion_tool"
-    description = "Converts standard recipe instructions into a Thermomix-compatible format. Takes a plain text string of instructions as input."
-    inputs = {
-        "recipe_text": {
-            "type": "string",
-            "description": "The plain text instructions of a recipe, extracted from a recipe search result."
-        }
-    }
-    output_type = "string"
 
-    def __init__(self):
-        super().__init__()
-        self.model = LiteLLMModel(model_id="mistral/mistral-medium-latest", api_key=os.environ["MISTRAL_API_KEY"])
-        self.system_prompt = """
-        You are an expert chef who specializes in converting standard recipes for use with a Thermomix TM6.
-
-        Thermomix Capabilities:
-        - Weighing: Start with "Weigh in..."
-        - Chopping/Mincing: "Chop for 3–5 seconds on speed 5"
-        - Mixing/Stirring: "Mix for 10 seconds on speed 3"
-        - Kneading: Use "Dough" or "Knead" mode
-        - Cooking/Sautéing: "Cook at 120°C for X minutes on speed 1 (reverse)"
-        - Steaming: Use "Varoma" setting and steaming basket
-        - Blending/Puréeing: Use speeds 9–10 gradually
-
-        Your task:
-        1. If the recipe can be converted, rewrite the steps for Thermomix with detailed instructions including temperature, time, and speed.
-        2. If it cannot be converted (e.g., grilling, deep frying), reply with: "This recipe cannot be converted for a Thermomix because [reason]."
-
-        Do not include ingredient lists—only the converted instructions.
-        """
-
-    def forward(self, recipe_text: str) -> str:
-        """
-        Takes plain text recipe instructions and converts them to Thermomix format.
-        """
-        if not recipe_text.strip():
-            return "Error: No instruction text provided."
-
-        prompt = f"Please convert the following recipe instructions for the Thermomix:\n\n{recipe_text.strip()}"
-        response_generator = self.model.generate(self.system_prompt + prompt)
-        converted = "".join([part for part in response_generator])
-        return converted
 
 class ThermomixConversionTool(Tool):
     name = "thermomix_conversion_tool"
