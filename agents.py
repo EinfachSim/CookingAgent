@@ -37,6 +37,8 @@ class MasterModel:
             name="recipe_search_agent",
             description="Searches recipes based on a natural language query for you.",
         )
+        spoonacular_agent.prompt_templates["system_prompt"]+=" [SYSTEM] "+"You are a recipe searching agent. Your final output MUST include the original JSON response you get when using your tool. You must include the JSON-format information you get in the detailed version fo the task outcome! Only with this JSON output is your final answer valid."
+
 
         profile_agent = ToolCallingAgent(
             tools=[AversionProfileReadTool(), AversionProfileWriteTool(), DietProfileReadTool(), DietProfileWriteTool()],
@@ -105,3 +107,4 @@ class MasterModel:
     def respond(self, query):
         response= self.agent.run("[SYSTEM]" + self.system_prompt + "[USER]" + query)
         return response
+
