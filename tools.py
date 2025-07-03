@@ -221,7 +221,7 @@ class recipe_to_disk_base(Tool):
         "When passed a recipe, it will store it in a file, so it can be predictably accessed by other agents and humans alike."
     )
     inputs = {
-        "RECIPE": {"type": "string", "description": "complete recipe"}
+        "recipe": {"type": "string", "description": "complete recipe"}
     }
     output_type = "string"
     file_path="./recipes/base_recipe.txt"
@@ -234,15 +234,16 @@ class recipe_to_disk_base(Tool):
             with open(self.__class__.file_path, 'w') as f:
                 f.write("")
 
-    def forward(self, RECIPE: str) -> str:
+    def forward(self, recipe: str) -> str:
         with open(self.__class__.file_path, 'w') as f:
-            f.write(RECIPE)
+            recipe=str(recipe)
+            f.write(recipe)
 
 class original_recipe_to_disk_tool(recipe_to_disk_base):
     _lock = threading.Lock()
     name = "recipe_to_disk_tool"
     inputs = {
-        "RECIPE": {"type": "string", "description": "The complete recipe as retrieved from the recipe_search_agent without changes."}
+        "recipe": {"type": "string", "description": "The complete recipe as retrieved from the recipe_search_agent without changes."}
     }
     file_path="./recipes/original_recipe.txt"
     
@@ -253,7 +254,7 @@ class thermomix_recipe_to_disk_tool(recipe_to_disk_base):
     _lock = threading.Lock()
     name = "recipe_to_disk_tool"
     inputs = {
-        "RECIPE": {"type": "string", "description": "The complete recipe as modified by you or the phrase 'Discarded recipe'."}
+        "recipe": {"type": "string", "description": "The complete recipe as modified by you or the phrase 'Discarded recipe'."}
     }
     file_path="./recipes/thermomix_recipe.txt"
     
@@ -271,8 +272,8 @@ class recipe_read_base(Tool):
     def forward(self) -> str:
         with self._lock:
             with open(self.__class__.recipe_file, 'r') as f:
-                RECIPE = f.read().rstrip()
-        return RECIPE
+                recipe = f.read().rstrip()
+        return recipe
 
 class read_original_recipe_tool(recipe_read_base):
     recipe_file="./recipes/original_recipe.txt"
@@ -283,4 +284,10 @@ class read_thermomix_recipe_tool(recipe_read_base):
     recipe_file="./recipes/thermomix_recipe.txt"
     name = "read_thermomix_recipe_tool"
     description = "Reads the thermomix recipe from a file."
+
+
+assert issubclass(read_thermomix_recipe_tool, Tool)
+assert issubclass(read_original_recipe_tool, Tool)
+assert issubclass(thermomix_recipe_to_disk_tool, Tool)
+assert issubclass(original_recipe_to_disk_tool, Tool)
 
