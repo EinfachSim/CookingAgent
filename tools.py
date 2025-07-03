@@ -1,10 +1,11 @@
-from smolagents import Tool
+from smolagents import Tool, LiteLLMModel
 import urllib.parse
 import os
 import requests as req
 import json
 import threading
 
+N=1
 class SpoonacularTool(Tool):
     name = "recipe_search_tool"
     description = "This is a tool that searches the Spoonacular API for recipes given a short natural language query and some additional information like ingredients to exclude."
@@ -30,7 +31,7 @@ class SpoonacularTool(Tool):
                f"&query={urllib.parse.quote(dish_description)}"
                f"&excludeIngredients={urllib.parse.quote(','.join(exclude_ingredients_str))}"
                f"&diet={urllib.parse.quote(','.join(diet_str))}"
-               f"&instructionsRequired=true&number=2")
+               f"&instructionsRequired=true&number="+str(N)) # return N recipes
 
         res = req.get(url)
         if res.status_code != 200: raise Exception("Could not get results from Spoonacular!")
@@ -170,6 +171,122 @@ class DietProfileReadTool(Tool):
             else:
                 raise ValueError(f"Unknown action '{action}'")
 
+class ThermomixConversionTool(Tool):
+    name = "thermomix_conversion_tool"
+    description = (
+        "Generates a prompt for converting standard recipe instructions into Thermomix-compatible format. "
+        "Takes a plain text string of instructions as input and returns a prompt to be used by the master agent."
+    )
+    inputs = {
+        "recipe_text": {
+            "type": "string",
+            "description": "The plain text instructions of a recipe, extracted from a recipe search result."
+        }
+    }
+    output_type = "string"
+
+    def __init__(self):
+        super().__init__()
+
+    def forward(self, recipe_text: str) -> str:
+        """
+        Returns a preformatted conversion prompt for use by the master agent.
+        """
+        if not recipe_text.strip():
+            return "Error: No instruction text provided."
+
+        return f"""Convert the following recipe instructions for use with a Thermomix TM6.
+        Ensure that the output uses Thermomix terminology (e.g., speeds, temperature, modes like Dough, Varoma, etc.).
+        Do not include ingredients, only the step-by-step converted instructions.
+
+        Thermomix Capabilities:
+        - Weighing: Start with "Weigh in..."
+        - Chopping/Mincing: "Chop for 3–5 seconds on speed 5"
+        - Mixing/Stirring: "Mix for 10 seconds on speed 3"
+        - Kneading: Use "Dough" or "Knead" mode
+        - Cooking/Sautéing: "Cook at 120°C for X minutes on speed 1 (reverse)"
+        - Steaming: Use "Varoma" setting and steaming basket
+        - Blending/Puréeing: Use speeds 9–  10 gradually
+
+        Your task:
+        1. If the recipe can be converted, rewrite the steps for Thermomix with detailed instructions including temperature, time, and speed.
+        2. If it cannot be converted (e.g., grilling, deep frying), reply with: "This recipe cannot be converted for a Thermomix because [reason]."
+
+        {recipe_text.strip()}"""
+
+class recipe_to_disk_base(Tool):
+    _lock = threading.Lock()
+    name = "recipe_to_disk_tool"
+    description = (
+        "When passed a recipe, it will store it in a file, so it can be predictably accessed by other agents and humans alike."
+    )
+    inputs = {
+        "RECIPE": {"type": "string", "description": "complete recipe"}
+    }
+    output_type = "string"
+    file_path="./recipes/base_recipe.txt"
+    
+    def __init__(self):
+        super().__init__()
+        # Ensure directory exists
+        os.makedirs(os.path.dirname(self.__class__.file_path), exist_ok=True)
+        if not os.path.exists(self.__class__.file_path):
+            with open(self.__class__.file_path, 'w') as f:
+                f.write("")
+
+    def forward(self, RECIPE: str) -> str:
+        with open(self.__class__.file_path, 'w') as f:
+            f.write(RECIPE)
+
+class original_recipe_to_disk_tool(recipe_to_disk_base):
+    _lock = threading.Lock()
+    name = "recipe_to_disk_tool"
+    inputs = {
+        "RECIPE": {"type": "string", "description": "The complete recipe as retrieved from the recipe_search_agent without changes."}
+    }
+    file_path="./recipes/original_recipe.txt"
+    
+    def __init__(self):
+        super().__init__()
+
+class thermomix_recipe_to_disk_tool(recipe_to_disk_base):
+    _lock = threading.Lock()
+    name = "recipe_to_disk_tool"
+    inputs = {
+        "RECIPE": {"type": "string", "description": "The complete recipe as modified by you or the phrase 'Discarded recipe'."}
+    }
+    file_path="./recipes/thermomix_recipe.txt"
+    
+    def __init__(self):
+        super().__init__()
 
 
+class recipe_read_base(Tool):
+    _lock = threading.Lock()
+    name = "read_recipe_tool"
+    description = "Reads a recipe from a file."
+    inputs = { }
+    output_type = "string"
+    recipe_file=""
+    def forward(self) -> str:
+        with self._lock:
+            with open(self.__class__.recipe_file, 'r') as f:
+                RECIPE = f.read().rstrip()
+        return RECIPE
+
+class read_original_recipe_tool(recipe_read_base):
+    recipe_file="./recipes/original_recipe.txt"
+    description = "Reads the original recipe from a file."
+
+
+class read_thermomix_recipe_tool(recipe_read_base):
+    recipe_file="./recipes/thermomix_recipe.txt"
+    name = "read_thermomix_recipe_tool"
+    description = "Reads the thermomix recipe from a file."
+
+
+assert issubclass(read_thermomix_recipe_tool, Tool)
+assert issubclass(read_original_recipe_tool, Tool)
+assert issubclass(thermomix_recipe_to_disk_tool, Tool)
+assert issubclass(original_recipe_to_disk_tool, Tool)
 
