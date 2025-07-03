@@ -284,9 +284,3 @@ class read_thermomix_recipe_tool(recipe_read_base):
     name = "read_thermomix_recipe_tool"
     description = "Reads the thermomix recipe from a file."
 
-
-assert issubclass(read_thermomix_recipe_tool, Tool)
-assert issubclass(read_original_recipe_tool, Tool)
-assert issubclass(thermomix_recipe_to_disk_tool, Tool)
-assert issubclass(original_recipe_to_disk_tool, Tool)
-
