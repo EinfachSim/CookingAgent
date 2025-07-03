@@ -4,7 +4,6 @@ from tools import SpoonacularTool, AversionProfileReadTool, AversionProfileWrite
 import os
 class MasterModel:
     def __init__(self, model_id="mistral/mistral-medium-latest", tools=[], system_prompt=None):
-
         self.system_prompt = system_prompt
         if system_prompt is None:
             self.system_prompt = """You are a helpful AI assistant. Your main focus is to help with cooking related questions to find recipes.
@@ -57,7 +56,9 @@ class MasterModel:
             name="thermomix_agent",
             description="This is an agent that evaluates one recipe for compatibility with the Thermomix and either discards the recipe or returns it in the correct modified Thermomix form. It handles one recipe at a time.\n The recipe should be exactly as obtained from the recipe search agent. Must contain the preparation instructions. May be in JSON format."
             )
-        thermomix_start_prompt="""You are a helpful AI cooking assistant for the product Thermomix.\nThe recipe can be accessed via your read_recipe_tool. First use your tool to read the recipe. \n Return your answer via saving it to disk with the other tool (recipe_to_disk_tool). \n"""
+        thermomix_start_prompt="""You are a helpful AI cooking assistant for the product Thermomix.\nThe recipe can be accessed via your read_recipe_tool. First use your tool to read the recipe. \n Return your answer via saving it to disk with the other tool (recipe_to_disk_tool). Please observe the format requirements mentioned at the bottom! \n Reasons for immediate discarding of a recipe: \n
+Discard recipe if it requires frying, deep frying, searing, grilling, if it requires a pan, grill, oven, skillet or similar because of the features of the Thermomix described below. 
+"""
         thermomix_description=thermomix_start_prompt+"""Description of the Thermomix:
         The Thermomix has a main body which can be used to blend foods, to constantly stir food, to prepare cold food and prepare warm food.
         The temperature and cooking time can be freely set. There is an optional cooking insert for separating the broth from the food.
@@ -79,7 +80,7 @@ class MasterModel:
         thermomix_prompt = """Please carefully consider whether the obtained recipes can be successfully prepared using the Thermomix.
         Please answer the following questions:
         1. Is the recipe perfectly compatible?
-        - please rename "equipment" like pot, steamer ... appropriately
+        - please rename "equipment" like pot, steamer ... appropriately (Thermomix, Varoma)
         2. If no, can there be modifications that can make it compatible?
         - please make these modifications
         3. If no, discard the recipe
@@ -97,8 +98,10 @@ class MasterModel:
         -Discarded recipe
         -Compatible recipe: <returned recipe with all changes>
 
+        <returned recipe with all changes> should retain the format and shape of your original input!
         Return as your Final answer: 'View my answer in the relevant file.'
         """
+
 
         
         thermomix_agent.prompt_templates["system_prompt"]+=" [SYSTEM] "+thermomix_description+thermomix_prompt
