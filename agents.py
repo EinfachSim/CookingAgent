@@ -1,5 +1,5 @@
 from smolagents import LiteLLMModel, CodeAgent, ToolCallingAgent
-from tools import SpoonacularTool, AversionProfileReadTool, AversionProfileWriteTool, DietProfileReadTool, DietProfileWriteTool
+from tools import SpoonacularTool, AversionProfileReadTool, AversionProfileWriteTool, DietProfileReadTool, DietProfileWriteTool, original_recipe_to_disk_tool, thermomix_recipe_to_disk_tool, read_original_recipe_tool, read_thermomix_recipe_tool
 
 import os
 class MasterModel:
