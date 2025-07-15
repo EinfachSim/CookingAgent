@@ -53,6 +53,7 @@ class MasterModel:
             tools=[thermomix_recipe_to_disk_tool(),read_original_recipe_tool()],
             model=self.model,
             max_steps=10,
+            additional_authorized_imports=['json'],
             name="thermomix_agent",
             description="This is an agent that evaluates one recipe for compatibility with the Thermomix and either discards the recipe or returns it in the correct modified Thermomix form. It handles one recipe at a time.\n The recipe should be exactly as obtained from the recipe search agent. Must contain the preparation instructions. May be in JSON format."
             )
