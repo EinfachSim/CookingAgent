@@ -11,7 +11,6 @@ try:
 except Exception as e:
     SOUNDDEVICE_AVAILABLE = False
 import queue
-import json
 import os
 
 load_dotenv()
@@ -43,12 +42,15 @@ def record_audio():
 
 
 def transcribe_audio():
+    def extract_text():
+        import json
+        return json.loads(rec.Result())
     rec = KaldiRecognizer(vosk_model, SAMPLE_RATE)
     text = ""
     while not q.empty():
         data = q.get()
         if rec.AcceptWaveform(data):
-            result = json.loads(rec.Result())
+            result = extract_text()
             text += " " + result.get("text", "")
     return text.strip()
 

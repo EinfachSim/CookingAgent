@@ -106,7 +106,7 @@ Discard recipe if it requires frying, deep frying, searing, grilling, if it requ
         
         thermomix_agent.prompt_templates["system_prompt"]+=" [SYSTEM] "+thermomix_description+thermomix_prompt
 
-        self.agent = CodeAgent(tools=[original_recipe_to_disk_tool(), read_thermomix_recipe_tool()], model=self.model, managed_agents=[spoonacular_agent, profile_agent,thermomix_agent], stream_outputs=True)
+        self.agent = CodeAgent(tools=[original_recipe_to_disk_tool(), read_thermomix_recipe_tool()], model=self.model, managed_agents=[spoonacular_agent, profile_agent,thermomix_agent], stream_outputs=True, additional_authorized_imports=['json'])
     def respond(self, query):
         response= self.agent.run("[SYSTEM]" + self.system_prompt + "[USER]" + query)
         return response
