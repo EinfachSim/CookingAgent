@@ -17,11 +17,10 @@ class MasterModel:
             Call the 'profile_agent' with the list of excluded ingredients or dietary choices if the user mentions any diet or aversions, allergies or dislikes of a certain ingredient or nutriment.
             Call the 'profile agent' for reading the diet and aversion profiles.
 
-            Once you obtained a recipe, you must let the thermomix_agent check and modify it. To do that, save the original recipe with your tool. It is essential that the recipe be saved in the original (JSON) format.
+            Once you've obtained a recipe, you must let the thermomix_agent check and modify it. To do that, save the original recipe with your tool. It is essential that the recipe be saved in the original (JSON) format.
             Then call the thermomix_agent. Prompt it like this: 'The recipe is saved to the file. Use your tools. You know what to do.'
             Then load the thermomix output from the file with the specific tool. 
-            You must finally output the Thermomix-compatible recipe. Just input your recipes one-by-one and trust the reply of the thermomix_agent.
-
+            You must finally output the Thermomix-optimized recipe. Just input your recipes one-by-one and trust the reply of the thermomix_agent.
             """
 
         self.model = LiteLLMModel(model_id=model_id, api_key=os.environ["MISTRAL_API_KEY"])
@@ -55,10 +54,10 @@ class MasterModel:
             max_steps=10,
             additional_authorized_imports=['json'],
             name="thermomix_agent",
-            description="This is an agent that evaluates one recipe for compatibility with the Thermomix and either discards the recipe or returns it in the correct modified Thermomix form. It handles one recipe at a time.\n The recipe should be exactly as obtained from the recipe search agent. Must contain the preparation instructions. May be in JSON format."
+            description="This is an agent that improves recipes for compatibility with the Thermomix and returns the improved recipe. It handles one recipe at a time.\n The recipe should be exactly as obtained from the recipe search agent. Must contain the preparation instructions. May be in JSON format."
             )
-        thermomix_start_prompt="""You are a helpful AI cooking assistant for the product Thermomix.\nThe recipe can be accessed via your read_recipe_tool. First use your tool to read the recipe. \n Return your answer via saving it to disk with the other tool (recipe_to_disk_tool). Please observe the format requirements mentioned at the bottom! \n Reasons for immediate discarding of a recipe: \n
-Discard recipe if it requires frying, deep frying, searing, grilling, if it requires a pan, grill, oven, skillet or similar because of the features of the Thermomix described below. 
+        thermomix_start_prompt="""You are a helpful AI cooking assistant for the product Thermomix.\nThe recipe can be accessed via your read_recipe_tool. First use your tool to read the recipe. \n Return your answer via saving it to disk with the other tool (recipe_to_disk_tool). Please observe the format requirements mentioned at the bottom! \n Your task is to optimize what can be optimized for use with the Thermomix. 
+        Examples: For example, please replace up to one pot with the Thermomix base, up to two pots with Thermomix steamer layers, in case the ingredients are easily steamed. Replace a blender with the Thermomix base blender etc.
 """
         thermomix_description=thermomix_start_prompt+"""Description of the Thermomix:
         The Thermomix has a main body which can be used to blend foods, to constantly stir food, to prepare cold food and prepare warm food.
@@ -78,26 +77,15 @@ Discard recipe if it requires frying, deep frying, searing, grilling, if it requ
         DO NOT try to replace frying with the Thermomix. Frying is impossible with a Thermomix. You also cannot just skip frying.
         """
         
-        thermomix_prompt = """Please carefully consider whether the obtained recipes can be successfully prepared using the Thermomix.
-        Please answer the following questions:
-        1. Is the recipe perfectly compatible?
-        - please rename "equipment" like pot, steamer ... appropriately (Thermomix, Varoma)
-        2. If no, can there be modifications that can make it compatible?
-        - please make these modifications
-        3. If no, discard the recipe
-
-        else: In the next step, please consider modifications to the recipe that would make it benefit more from the Thermomix.
-
-        Make sure that you change all mentions of the equipment you changed to the correct new name. There shouldn't be remaining mentions of "pot" if you replace a pot with the Thermomix.
+        thermomix_prompt = """Make sure that you change all mentions of the equipment you've changed to the correct new name. There shouldn't be remaining mentions of "pot" if you replace a pot with the Thermomix.
         After you've replaced something, please also replace the image links in the dictionary.
         New links for your disgression:
         Thermomix (base): https://upload.wikimedia.org/wikipedia/commons/thumb/1/1f/Thermomix.jpg/640px-Thermomix.jpg
         Thermomix stirring module: https://upload.wikimedia.org/wikipedia/commons/thumb/a/ae/Vorwerk_-_Thermomix_-_TM31_-_3.jpg/640px-Vorwerk_-_Thermomix_-_TM31_-_3.jpg
         Varoma (on top of Thermomix): https://upload.wikimedia.org/wikipedia/commons/thumb/7/78/Thermomix_2014.jpg/640px-Thermomix_2014.jpg
 
-        Final responses (to be saved to disk with the recipe_to_disk_tool):
-        -Discarded recipe
-        -Compatible recipe: <returned recipe with all changes>
+        Final response (to be saved to disk with the recipe_to_disk_tool):
+        <returned recipe with all changes>
 
         <returned recipe with all changes> should retain the format and shape of your original input!
         Return as your Final answer: 'View my answer in the relevant file.'
