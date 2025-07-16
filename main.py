@@ -15,7 +15,15 @@ import os
 
 load_dotenv()
 
-st.title("💬 Simple Chatbot")
+
+col1, col2 = st.columns([8, 1])  # Narrow right column for emoji
+
+with col2:
+    st.markdown("<h1 style='font-size: 90px; text-align: right;'>🍽️</h1>", unsafe_allow_html=True)
+
+with col1:
+    st.title("💬 CoCoMiX Assistant")
+    st.markdown("##### Convenient Cooking Helper and Thermomix-Optimizer")
 model = MasterModel("mistral/mistral-small-2506")
 
 if SOUNDDEVICE_AVAILABLE:
@@ -57,6 +65,7 @@ def transcribe_audio():
 # Initialize chat history
 if "messages" not in st.session_state:
     st.session_state.messages = []
+
 
 # Display chat history
 for msg in st.session_state.messages:
